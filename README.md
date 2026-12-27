@@ -1,48 +1,114 @@
-# VK Real Estates — Luxury Land & Plot Showcase
+# VK REAL ESTATES
 
-A luxury 3D-animated real estate web application built for **VK Real Estates** using React, Vite, Tailwind CSS, Three.js (`@react-three/fiber` & `@react-three/drei`), Framer Motion, Firebase Authentication, Firebase Hosting, and Supabase (PostgreSQL + Storage).
+> **Your Trusted Partner in Every Property Deal.**  
+> *From 10 Guntas to 300+ Acres • From Village Agricultural Lands to Premium City Commercial Properties*
 
-## Firebase Project Details
-- **Project Name:** Vk Real Estates
-- **Project ID:** `vk-real-estates`
-- **Project Number:** `99011546210`
-- **Target Hosting Domain:** `https://vkrealestates.web.app` (configured in `firebase.json` with `"site": "vkrealestates"`).
-  > Note: In the Firebase Console under **Hosting -> Add another site**, create the site ID `vkrealestates` so `firebase deploy --only hosting` deploys directly to `https://vkrealestates.web.app`.
+A luxury, 3D-animated real estate web platform for **VK REAL ESTATES** — headquartered in **Vikarabad, Telangana**, serving buyers, sellers, builders, and investors across **Telangana & Andhra Pradesh**.
 
-## Setup Instructions
+🌐 **Live Website:** [https://vkrealestates.web.app](https://vkrealestates.web.app)  
+📞 **Call / WhatsApp:** `+91 7032737712`  
+📸 **Instagram:** [@vk_real_estats](https://www.instagram.com/vk_real_estats?lqvp=cHM1bjJxODB5YWEw)  
+📢 **WhatsApp Channel:** [Follow VK REAL ESTATES](https://whatsapp.com/channel/0029Vb9jkbx7tkjCdqgzjr0Z)
 
-### 1. Environment Variables
-Copy `.env.example` to `.env` and fill in your Firebase Web App and Supabase credentials:
+---
 
-```bash
-cp .env.example .env
+## Key Features
+
+- **Natural 3D Real Estate Hero (`@react-three/fiber` & `@react-three/drei`)**
+  - Interactive rolling-green terrain, trees, luxury villas, stone avenue roads, and demarcated land plots with a responsive camera rig for mobile, tablet, and laptop screens.
+- **12 Dedicated Public Pages**
+  - Home (`/`), About Us (`/about`), Agricultural Lands (`/agricultural-lands`), Farm Lands (`/farm-lands`), Residential Properties (`/residential-properties`), Villas & Apartments (`/villas-apartments`), Open Plots (`/open-plots`), Commercial Properties (`/commercial-properties`), Venture Development Lands (`/venture-development-lands`), Bulk Land Deals (`/bulk-land-deals`), Featured Properties (`/featured-properties`), and Contact Us (`/contact`), plus dynamic property detail pages (`/properties/:id`).
+- **Category-Aware Flexible Units & Advanced Search**
+  - Buy/Sell requirement toggle, category & sub-type filters, location search, budget range, and flexible extent units (`Guntas`, `Acres`, `Sq. Yds`, `Sq. Ft`).
+- **Property Detail Experience**
+  - Interactive photo gallery lightbox, MP4/YouTube/Vimeo walkthrough player, plot specifications, embedded Google Map with directions, direct Call/WhatsApp buttons, and inquiry form.
+- **Dual Lead Capture (Web3Forms + Supabase)**
+  - Contact, Buy/Sell requirement, and property inquiry forms send instant email notifications via **Web3Forms** and log leads into Supabase `inquiries`.
+- **Strict Admin Dashboard (`/admin` & `/admin/login`)**
+  - Protected by **Firebase Auth** (`app_role: "admin"` custom claims), authorized email whitelist (`VITE_ADMIN_ALLOWED_EMAILS`), session-only persistence, 5-attempt login lockout, and 30-minute idle auto-logout.
+  - Create, edit, and delete listings, upload multi-image galleries and walkthrough videos to Supabase Storage (`property-media`), seed sample data, and manage incoming leads.
+- **SEO & Google Search Console Ready**
+  - `google-site-verification` meta tag, `RealEstateAgent` JSON-LD structured data, Open Graph/Twitter tags, `public/robots.txt`, and `public/sitemap.xml`.
+
+---
+
+## Tech Stack
+
+- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, Framer Motion, Lucide React
+- **3D Graphics:** Three.js, `@react-three/fiber`, `@react-three/drei`
+- **Authentication & Hosting:** Firebase Authentication (Custom Claims) & Firebase Hosting (`vk-real-estates`)
+- **Database & Storage:** Supabase PostgreSQL (RLS with Firebase Third-Party Auth) & Supabase Storage (`property-media`)
+- **Email Notifications:** Web3Forms API
+
+---
+
+## Project Structure
+
+```text
+├── public/
+│   ├── images/                # Brand banner & assets
+│   ├── robots.txt
+│   └── sitemap.xml
+├── scripts/
+│   └── setAdmin.js            # Assigns { role: "authenticated", app_role: "admin" } claim
+├── src/
+│   ├── components/            # HeroTerrain3D, Navbar, Footer, PropertyCard, FloatingWhatsApp, etc.
+│   ├── config/                # brand.ts (categories, units, extents, contact links)
+│   ├── context/               # AuthContext (strict claim & idle-timeout enforcement)
+│   ├── data/                  # Curated fallback sample properties
+│   ├── lib/                   # firebase.ts & supabase.ts clients
+│   ├── pages/                 # Home, About, Category, PropertyDetails, Contact, Admin pages
+│   └── services/              # propertyService.ts (CRUD, media upload, Web3Forms + Supabase)
+├── supabase/migrations/
+│   ├── 001_initial_schema.sql
+│   ├── 002_fix_admin_role_rls.sql
+│   ├── 003_grant_table_permissions.sql
+│   ├── 004_add_category_extent_columns.sql
+│   └── 005_seed_dummy_properties.sql
+├── firebase.json
+├── .firebaserc
+└── .env.example
 ```
 
-### 2. Supabase Database & Storage Setup
-1. Open your Supabase project's **SQL Editor**.
-2. Run the migration script in `supabase/migrations/001_initial_schema.sql`.
-   - Creates `properties`, `property_media`, and `inquiries` tables.
-   - Enables Row Level Security (RLS) with public `SELECT` on listings/media, public `INSERT` on `inquiries`, and strict `(auth.jwt() ->> 'role') = 'admin'` enforcement on all admin writes.
-   - Creates the public `property-media` Storage bucket and its admin-only upload/delete policies.
-3. In **Supabase Dashboard -> Authentication -> Sign In / Providers -> Third-Party Auth**, add **Firebase Auth** and enter Firebase Project ID `vk-real-estates`.
+---
 
-### 3. Assign Admin Role via `scripts/setAdmin.js`
-1. Download your Firebase Admin SDK Service Account JSON from **Firebase Console -> Project Settings -> Service accounts -> Generate new private key** and save it as `serviceAccountKey.json` in the project root (gitignored).
-2. Create an Email/Password user in **Firebase Console -> Authentication** and copy their UID.
-3. Run:
+## Local Setup
+
+1. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+
+2. **Configure environment variables:**
+   Copy `.env.example` to `.env` and fill in your keys:
+   ```bash
+   cp .env.example .env
+   ```
+   Required keys:
+   - `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_APP_ID`, etc.
+   - `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
+   - `VITE_ADMIN_ALLOWED_EMAILS` (comma-separated authorized admin emails)
+   - `VITE_WEB3FORMS_ACCESS_KEY`
+   - `VITE_WHATSAPP_NUMBER` (`917032737712`)
+
+3. **Run Supabase SQL migrations:**
+   Execute the files in `supabase/migrations/` in order (`001` through `005`) in your Supabase **SQL Editor**, and enable **Firebase Auth** (`vk-real-estates`) under **Supabase Authentication → Third-Party Auth**.
+
+4. **Grant Admin Claims:**
+   Place your Firebase Service Account JSON as `serviceAccountKey.json` in the project root (gitignored) and run:
    ```bash
    node scripts/setAdmin.js <FIREBASE_USER_UID>
    ```
-4. Sign in at `/admin/login`.
 
-### 4. Local Development & Build
-```bash
-npm install
-npm run dev
-npm run build
-```
+5. **Start Development Server:**
+   ```bash
+   npm run dev
+   ```
 
-### 5. Deploy to Firebase Hosting (`vkrealestates.web.app`)
+---
+
+## Build & Deploy (Firebase Hosting)
+
 ```bash
 npm run build
 npx firebase-tools login
